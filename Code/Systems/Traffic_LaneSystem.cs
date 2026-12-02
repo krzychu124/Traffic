@@ -440,6 +440,7 @@ namespace Traffic.Systems
                 m_EditorMode = m_ToolSystem.actionMode.IsEditor(),
                 m_RandomSeed = RandomSeed.Next(),
                 m_DefaultTheme = m_CityConfigurationSystem.defaultTheme,
+                m_SpawnableFilter = SystemAPI.GetSingleton<GlobalSpawnableFilterData>(),
                 m_AppliedTypes = m_AppliedTypes,
                 m_DeletedTempTypes = m_DeletedTempTypes,
                 m_TempOwnerTypes = m_TempOwnerTypes,
@@ -743,6 +744,9 @@ namespace Traffic.Systems
             [ReadOnly]
             public Entity m_DefaultTheme;
 
+            [ReadOnly]
+            public GlobalSpawnableFilterData m_SpawnableFilter;
+            
             [ReadOnly]
             public ComponentTypeSet m_AppliedTypes;
 
@@ -7569,8 +7573,12 @@ namespace Traffic.Systems
                                     continue;
                                 }
                             }
-                            SpawnableObjectData spawnableObjectData = m_PrefabSpawnableObjectData[@object];
-                            Entity entity2 = (spawnableObjectData.m_RandomizationGroup != Entity.Null) ? spawnableObjectData.m_RandomizationGroup : @object;
+                            SpawnableObjectData spawnableObject = m_PrefabSpawnableObjectData[@object];
+                            if (!m_SpawnableFilter.IsAllowed(in spawnableObject))
+                            {
+                                continue;
+                            }
+                            Entity entity2 = (spawnableObject.m_RandomizationGroup != Entity.Null) ? spawnableObject.m_RandomizationGroup : @object;
                             Unity.Mathematics.Random random3 = random;
                             random.NextInt();
                             random.NextInt();
@@ -7585,12 +7593,12 @@ namespace Traffic.Systems
                                 entity = @object;
                                 key = entity2;
                                 random2 = random3;
-                                num2 = spawnableObjectData.m_Probability;
+                                num2 = spawnableObject.m_Probability;
                             }
                             else if (num3 == num)
                             {
-                                num2 += spawnableObjectData.m_Probability;
-                                if (random.NextInt(num2) < spawnableObjectData.m_Probability)
+                                num2 += spawnableObject.m_Probability;
+                                if (random.NextInt(num2) < spawnableObject.m_Probability)
                                 {
                                     entity = @object;
                                     key = entity2;

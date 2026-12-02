@@ -1,3 +1,3 @@
-## v.0.2.13
+## v.0.2.14
 
-- _Compatibility fix for the game update 1.6.2f1_
+- _Compatibility fix for the game update 1.7.0f1_

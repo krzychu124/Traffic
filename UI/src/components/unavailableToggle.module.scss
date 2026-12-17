@@ -1,0 +1,11 @@
+.toggle {
+  &,
+  &:hover,
+  &:active {
+    background-color: var(--disabledColor);
+  }
+
+  img {
+    opacity: 0.5;
+  }
+}

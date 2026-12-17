@@ -7,6 +7,7 @@ namespace Traffic
     using System;
     using System.Linq;
     using System.Reflection;
+    using System.Runtime.CompilerServices;
     using Game;
     using Game.Modding;
     using Game.Net;
@@ -49,9 +50,19 @@ namespace Traffic
 
         public void OnLoad(UpdateSystem updateSystem)
         {
-            
-            Logger.Info($"{nameof(OnLoad)}, version: {InformationalVersion}");
-            TrySearchingForIncompatibleTLEOnBepinEx();
+            Logger.Info($"{nameof(OnLoad)}, version: {InformationalVersion}, game version: {Game.Version.current.shortVersion}");
+            if (!CompatibilityChecks.IsGameVersionSupported())
+            {
+                CompatibilityChecks.ReportUnsupportedGameVersion();
+                return;
+            }
+            Load(updateSystem);
+        }
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private void Load(UpdateSystem updateSystem)
+        {
+            CompatibilityChecks.TrySearchingForIncompatibleTLEOnBepinEx();
             Settings = new ModSettings(this, false);
             Settings.RegisterKeyBindings();
             Settings.RegisterInOptionsUI();
@@ -59,7 +70,6 @@ namespace Traffic
             if (!GameManager.instance.localizationManager.activeDictionary.ContainsID(Settings.GetSettingsLocaleID()))
             {
                 var source = new Localization.LocaleEN(Settings);
-                GameManager.instance.localizationManager.AddSource("en-US", source);
                 Localization.LoadLocales(this, source.ReadEntries(null, null).Count());
             }
             Settings.ApplyLoadedSettings();
@@ -173,46 +183,6 @@ namespace Traffic
                     UnityEngine.Debug.LogError($"**Traffic** mod exception!\nSomething went wrong while fixing compatibility with **Traffic Lights Enhancement** mod");
                     Logger.Error($"{e.Message}\n{e.StackTrace}\nInnerException:\n{e.InnerException?.Message}");
                 }
-            }
-        }
-
-        private static void TrySearchingForIncompatibleTLEOnBepinEx()
-        {
-            try
-            {
-                string detectedRuntime = (string)typeof(GameManager).GetField("s_ModdingRuntime", BindingFlags.Static | BindingFlags.NonPublic)?.GetValue(null);
-                if (!"BepInEx".Equals(detectedRuntime))
-                {
-                    Logger.Info($"TrySearchingForIncompatibleTLEOnBepinEx - {detectedRuntime} runtime, test skipped.");
-                    return;
-                }
-                Type type = Type.GetType("C2VM.TrafficLightsEnhancement.Plugin, C2VM.TrafficLightsEnhancement", false);
-                Type type2 = Type.GetType("C2VM.CommonLibraries.LaneSystem.Plugin, C2VM.CommonLibraries.LaneSystem", false);
-                if (type != null || type2 != null)
-                {
-                    string path = System.IO.Directory.GetParent((type ?? type2).Assembly.Location)?.Parent?.FullName ?? string.Empty;
-                    string id = "Traffic_Compatibility_Detector";
-                    Game.PSI.NotificationSystem.Push(id, 
-                        "Traffic Mod Compatibility Report", 
-                        "Detected incompatible Traffic Lights Enhancement Mod!\nClick for more details.",
-                        progressState: Colossal.PSI.Common.ProgressState.Failed,
-                        onClicked: () => {
-                            Game.UI.MessageDialog dialog = new(
-                                "Traffic Mod Compatibility Report",
-                                "**Traffic** mod compatibility detector found incompatible version of **Traffic Lights Enhancement** mod",
-                                $"Please remove **Traffic Lights Enhancement** from \n{path.Replace("\\", "\\\\")}\n\n" +
-                                "If you want to continue using that mod, subscribe the latest version from the **PDX Mods** platform.\n" +
-                                "If you don't have any other mods running on **BepinEx**, consider removing this plugin as well.",
-                                copyButton: true,
-                                Game.UI.Localization.LocalizedString.Id("Common.OK"));
-                            GameManager.instance.userInterface.appBindings.ShowMessageDialog(dialog, _ => Game.PSI.NotificationSystem.Pop(id));
-                        }
-                    );
-                }
-            }
-            catch (Exception e)
-            {
-                UnityEngine.Debug.LogException(e);
             }
         }
 

@@ -10,6 +10,7 @@ export class UIBindingConstants
 	public static DEBUG_TEXTS: string = `debugTexts`;
 	public static IS_DEBUG: string = `isDebugEnabled`;
 	public static SET_VISIBILITY: string = `setVisibility`;
+	public static MOD_LOADED: string = `modLoaded`;
 	public static TOGGLE_TOOL: string = `toggleTool`;
 	public static KEY_BINDINGS: string = `keybindings`;
 	public static TOOL_MODE: string = `toolMode`;

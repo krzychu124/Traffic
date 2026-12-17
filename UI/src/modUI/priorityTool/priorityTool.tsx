@@ -8,6 +8,7 @@ import { UIBindingConstants, UIKeys, PriorityToolSetMode, OverlayMode, ModKeyBin
 import { useToolActions } from "modUI/priorityTool/helpers/useToolActions";
 import { DescriptionTooltipWithKeyBind } from "modUI/descriptionTooltipWithKeyBind/descriptionTooltipWithKeyBind";
 import { SimplePanel } from "components/simplePanel";
+import { useElementPosition } from "helpers/useElementPosition";
 import mod from "mod.json";
 import styles from './priorityTool.module.scss';
 
@@ -36,7 +37,7 @@ export const PriorityTool = ({ isEditor, showLoadingErrorsButton, onOpenLoadingR
     handleLeaveButton,
   } = useToolActions();
 
-  const positionStyle: Partial<CSSProperties> = useMemo(() => ({ top: `${(isEditor ? 700 : 600)}rem`, left: `55rem` }), [isEditor]);
+  const positionStyle: Partial<CSSProperties> = useElementPosition(400, isEditor ? 75 : 100, isEditor ? 80 : 55, !isEditor);
 
   const confirmActivePreview = useCallback(() => {
     trigger(mod.id, UIBindingConstants.APPLY_TOOL_ACTION_PREVIEW)

@@ -1,6 +1,3 @@
-import mod from "mod.json";
-import styles from "modUI/modUI.module.scss";
-import trafficIcon from "images/traffic_icon.svg";
 import React, { useCallback, useRef, useState, useEffect } from "react";
 import classNames from "classnames";
 import { Button, Portal } from "cs2/ui";
@@ -9,14 +6,27 @@ import { trigger, useValue } from "cs2/api";
 import { useLocalization } from "cs2/l10n";
 import { LaneConnectorTool } from "modUI/laneConnectorTool/laneConnectorTool";
 import { UIBindingConstants, UIKeys, ModKeyBinds, ModTool } from "types/traffic";
-import { loadingErrorsPresent$, modKeyBindings$ } from "bindings";
+import { loadingErrorsPresent$, modKeyBindings$, modLoaded$ } from "bindings";
 import { ToolSelectionPanel } from "modUI/toolSelectionPanel/toolSelectionPanel";
 import { PriorityTool } from "modUI/priorityTool/priorityTool";
 import { DataLoadingProblemModal } from "modUI/troubleshooting/dataLoadingProblemModal";
 import { DescriptionTooltipWithKeyBind } from "modUI/descriptionTooltipWithKeyBind/descriptionTooltipWithKeyBind";
+import { UnavailableToggle } from "components/unavailableToggle";
+import mod from "mod.json";
+import trafficIcon from "images/traffic_icon.svg";
+import styles from "modUI/modUI.module.scss";
 
 export const ModUI = () => {
-  // const [position, setPosition] = useState<Number2>({ x: 0.025, y: 0.8 })
+  const modLoaded = useValue(modLoaded$);
+
+  if (!modLoaded) {
+    return <UnavailableToggle />;
+  }
+
+  return <ModContent />;
+}
+
+const ModContent = () => {
   const [mainMenuOpen, setMainMenuOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const loadingProblemsRef = useRef<any>(null);

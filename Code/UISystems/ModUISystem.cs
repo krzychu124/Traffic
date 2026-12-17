@@ -66,6 +66,7 @@ namespace Traffic.UISystems
             AddUpdateBinding(new GetterValueBinding<int>(Mod.MOD_NAME, UIBindingConstants.CURRENT_TOOL_MODE, () => CurrentToolMode));
             AddUpdateBinding(new GetterValueBinding<int>(Mod.MOD_NAME, UIBindingConstants.OVERLAY_MODE, () => CurrentOverlayMode));
             AddUpdateBinding(new GetterValueBinding<ModKeyBinds>(Mod.MOD_NAME, UIBindingConstants.KEY_BINDINGS, () => CurrentKeyBindings));
+            AddBinding(new ValueBinding<bool>(Mod.MOD_NAME, UIBindingConstants.MOD_LOADED, true));
             AddBinding(_affectedIntersectionsBinding = new GetterValueBinding<List<Entity>>(Mod.MOD_NAME, UIBindingConstants.ERROR_AFFECTED_INTERSECTIONS, () => AffectedIntersections, new ListWriter<Entity>()));
             AddBinding(new TriggerBinding<ActionOverlayPreview>(Mod.MOD_NAME, UIBindingConstants.SET_ACTION_OVERLAY_PREVIEW, SetActionOverlayPreviewState, new EnumReader<ActionOverlayPreview>()));
             AddBinding(new TriggerBinding(Mod.MOD_NAME, UIBindingConstants.APPLY_TOOL_ACTION_PREVIEW, ApplyActionOverlayPreview));

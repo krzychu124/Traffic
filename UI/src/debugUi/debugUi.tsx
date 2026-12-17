@@ -1,19 +1,21 @@
 import React, { useCallback, useState, useRef, useEffect } from "react";
 import classNames from "classnames";
-import { Button, Number2 } from "cs2/ui";
+import { Button } from "cs2/ui";
 import { tool } from "cs2/bindings";
 import { useValue, trigger } from "cs2/api";
-import { isDebugVisible$, modKeyBindings$ } from "bindings";
+import { isDebugVisible$, modKeyBindings$, modLoaded$ } from "bindings";
 import { NetworkDebugInfo } from "debugUi/networkDebugInfo/networkDebugInfo";
 import { LaneConnectorTool } from "modUI/laneConnectorTool/laneConnectorTool";
 import { UIBindingConstants, ModKeyBinds, UIKeys, ModTool } from "types/traffic";
-import mod from "../../mod.json";
-import trafficIcon from 'images/traffic_icon.svg';
-import styles from 'debugUi/debugUi.module.scss';
 import { ToolSelectionPanel } from "modUI/toolSelectionPanel/toolSelectionPanel";
 import { PriorityTool } from "modUI/priorityTool/priorityTool";
 import { useLocalization } from "cs2/l10n";
 import { DescriptionTooltipWithKeyBind } from "modUI/descriptionTooltipWithKeyBind/descriptionTooltipWithKeyBind";
+import { UnavailableToggle } from "components/unavailableToggle";
+import { useElementPosition, ElementPos } from "helpers/useElementPosition";
+import mod from "../../mod.json";
+import trafficIcon from 'images/traffic_icon.svg';
+import styles from 'debugUi/debugUi.module.scss';
 
 
 export const DebugUi = () => {
@@ -43,6 +45,21 @@ export const DebugUi = () => {
         {/*)}*/}
 
 export const DebugUiEditorButton = () => {
+  const modLoaded = useValue(modLoaded$);
+  const position = useElementPosition(60, 70, 40, false);
+
+  if (!modLoaded) {
+    return <div
+      style={{ position: "absolute", pointerEvents: 'auto', ...position }}
+    >
+      <UnavailableToggle />
+    </div>;
+  }
+
+  return <EditorButton position={position} />;
+}
+
+const EditorButton = ({position}: {position: ElementPos}) => {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const lastTool = useRef<string |null>(null);
   const [mainMenuOpen, setMainMenuOpen] = useState(false);
@@ -71,7 +88,7 @@ export const DebugUiEditorButton = () => {
   return (
     <div>
       <div ref={containerRef}
-           style={{ position: "absolute", top: '55rem', left: '220rem', pointerEvents: 'auto' }}
+           style={{ position: "absolute", pointerEvents: 'auto', display: 'flex', ...position }}
       >
         <DescriptionTooltipWithKeyBind title="Traffic"
                                        description={translate(UIKeys.TRAFFIC_MOD)}
@@ -83,7 +100,7 @@ export const DebugUiEditorButton = () => {
         </DescriptionTooltipWithKeyBind>
 
         {mainMenuOpen && (
-          <ToolSelectionPanel anchor={containerRef.current && {x: 0, y: containerRef.current.offsetHeight}} />
+          <ToolSelectionPanel anchor={containerRef.current && {x: 40, y: -10}} />
         )}
       </div>
 

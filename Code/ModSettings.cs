@@ -19,14 +19,14 @@ namespace Traffic
     [FileLocation("Traffic")]
     [SettingsUITabOrder(GeneralTab, KeybindingsTab)]
     [SettingsUIGroupOrder(MainSection, LaneConnectorSection, PrioritiesSection, OverlaysSection, AboutSection, ToolsSection, PriorityToolSection, SelectedNodeSection, OtherSection)]
-    [SettingsUIShowGroupName( MainSection, LaneConnectorSection, PrioritiesSection, OverlaysSection, AboutSection, ToolsSection, PriorityToolSection, SelectedNodeSection, OtherSection)]
+    [SettingsUIShowGroupName(MainSection, LaneConnectorSection, PrioritiesSection, OverlaysSection, AboutSection, ToolsSection, PriorityToolSection, SelectedNodeSection, OtherSection)]
     public partial class ModSettings : ModSetting
     {
         internal const string SETTINGS_ASSET_NAME = "Traffic General Settings";
         internal static ModSettings Instance { get; private set; }
-        
-        internal const string GeneralTab = "General";  
-        internal const string KeybindingsTab = "Keybindings";  
+
+        internal const string GeneralTab = "General";
+        internal const string KeybindingsTab = "Keybindings";
         internal const string MainSection = "General";
         internal const string LaneConnectorSection = "LaneConnections";
         internal const string PrioritiesSection = "Priorities";
@@ -39,18 +39,18 @@ namespace Traffic
         [SettingsUISection(GeneralTab, MainSection)]
         [SettingsUISetter(typeof(ModSettings), nameof(OnUseGameLanguageSet))]
         public bool UseGameLanguage { get; set; }
-        
+
         [SettingsUISection(GeneralTab, MainSection)]
         [SettingsUIDropdown(typeof(ModSettings), nameof(GetLanguageOptions))]
         [SettingsUIValueVersion(typeof(Localization), nameof(Localization.LanguageSourceVersion))]
-        [SettingsUISetter(typeof(ModSettings), nameof(ChangeModLanguage))]        
+        [SettingsUISetter(typeof(ModSettings), nameof(ChangeModLanguage))]
         [SettingsUIDisableByCondition(typeof(ModSettings), nameof(UseGameLanguage))]
         public string CurrentLocale { get; set; } = "en-US";
 
         [SettingsUISection(GeneralTab, MainSection)]
         [SettingsUIMultilineText("coui://ui-mods/traffic-images/crowdin-icon-white.svg")]
         public string TranslationCoverageStatus => string.Empty;
-        
+
         [SettingsUISection(GeneralTab, LaneConnectorSection)]
         [SettingsUIButton()]
         [SettingsUIConfirmation()]
@@ -58,11 +58,9 @@ namespace Traffic
         [SettingsUIHideByCondition(typeof(ModSettings), nameof(IsNotGameOrEditor))]
         public bool ResetLaneConnections
         {
-            set {
-                World.DefaultGameObjectInjectionWorld.GetExistingSystemManaged<LaneConnectorToolSystem>().ResetAllConnections();
-            }
+            set { World.DefaultGameObjectInjectionWorld.GetExistingSystemManaged<LaneConnectorToolSystem>().ResetAllConnections(); }
         }
-        
+
         [SettingsUISection(GeneralTab, PrioritiesSection)]
         [SettingsUIButton()]
         [SettingsUIConfirmation()]
@@ -70,23 +68,21 @@ namespace Traffic
         [SettingsUIHideByCondition(typeof(ModSettings), nameof(IsNotGameOrEditor))]
         public bool ResetPriorities
         {
-            set {
-                World.DefaultGameObjectInjectionWorld.GetExistingSystemManaged<PriorityToolSystem>().ResetAllPriorities();
-            }
+            set { World.DefaultGameObjectInjectionWorld.GetExistingSystemManaged<PriorityToolSystem>().ResetAllPriorities(); }
         }
-        
+
         [SettingsUISlider(min = 0.2f, max = 2f, step = 0.1f, unit = Game.UI.Unit.kFloatSingleFraction)]
         [SettingsUISection(GeneralTab, OverlaysSection)]
         public float ConnectionLaneWidth { get; set; }
-        
+
         [SettingsUISlider(min = 0.5f, max = 2f, step = 0.1f, unit = Game.UI.Unit.kFloatSingleFraction)]
         [SettingsUISection(GeneralTab, OverlaysSection)]
         public float ConnectorSize { get; set; }
-        
+
         [SettingsUISlider(min = 0.1f, max = 1f, step = 0.1f, unit = Game.UI.Unit.kFloatSingleFraction)]
         [SettingsUISection(GeneralTab, OverlaysSection)]
         public float FeedbackOutlineWidth { get; set; }
-        
+
         [SettingsUISection(GeneralTab, OverlaysSection)]
         public bool ShowConnectionsOverlayWhenEditing { get; set; }
 
@@ -104,7 +100,7 @@ namespace Traffic
                 ApplyAndSave();
             }
         }
-        
+
         public bool IsNotGameOrEditor()
         {
             return (GameManager.instance.gameMode & GameMode.GameOrEditor) == 0;
@@ -112,7 +108,7 @@ namespace Traffic
 
         [SettingsUISection(GeneralTab, AboutSection)]
         public string ModVersion => Mod.Version;
-        
+
         [SettingsUISection(GeneralTab, AboutSection)]
         public string InformationalVersion => Mod.InformationalVersion;
 
@@ -137,12 +133,11 @@ namespace Traffic
             _vanillaBindingWatchers = new Dictionary<string, ProxyBinding.Watcher>();
             if (!asDefault)
             {
-                _localeManager = new Localization.LocaleManager();
-                _localeManager.RegisterVanillaLocalizationObserver(this);
+                _localeManager = new Localization.LocaleManager(this);
             }
             SetDefaults();
         }
-        
+
         public sealed override void SetDefaults()
         {
             ConnectorSize = 1f;
@@ -159,21 +154,20 @@ namespace Traffic
                 Logger.Info($"(OnUseGameLanguageSet) No state changed {value}");
                 return;
             }
-            
+
+            _localeManager.UseLanguage(value, CurrentLocale);
             if (value)
             {
-                _localeManager.UseVanillaLanguage(CurrentLocale);
                 CurrentLocale = GameManager.instance.localizationManager.activeLocaleId;
             }
-            else
-            {
-                _localeManager.UseCustomLanguage(CurrentLocale);
-            }
         }
-        
+
         private void ChangeModLanguage(string value)
         {
-            _localeManager.UseLocale(value, CurrentLocale, UseGameLanguage);
+            if (!UseGameLanguage)
+            {
+                _localeManager.UseLanguage(false, value);
+            }
         }
 
         public override void Apply()
@@ -212,10 +206,8 @@ namespace Traffic
             {
                 RegisterToolActionWatchers();
             }
-            
-            var manager = GameManager.instance.localizationManager;
-            string gameLocale = manager.activeLocaleId;
-            (CurrentLocale, UseGameLanguage) = Localization.LocaleManager.ApplySettings(gameLocale, UseGameLanguage, CurrentLocale);
+
+            (CurrentLocale, UseGameLanguage) = _localeManager.ApplySettings(UseGameLanguage, CurrentLocale);
         }
 
         private DropdownItem<string>[] GetLanguageOptions()

@@ -1,16 +1,16 @@
 import { useRef, useCallback, useMemo, CSSProperties } from "react";
 import classNames from "classnames";
-import { Panel, PanelSection, Button } from "cs2/ui";
+import { Button } from "cs2/ui";
 import { useValue, trigger } from "cs2/api";
 import { useLocalization } from "cs2/l10n";
 import { DescriptionTooltipWithKeyBind } from "modUI/descriptionTooltipWithKeyBind/descriptionTooltipWithKeyBind";
 import { selectedIntersection$, modKeyBindings$ } from "bindings";
 import { UIBindingConstants, ActionOverlayPreview, UIKeys, ModKeyBinds } from "types/traffic";
+import { SimplePanel } from "components/simplePanel";
 import { useToolActions } from "modUI/laneConnectorTool/helpers/useToolActions";
-import { VanillaComponentsResolver } from "types/internal";
+import { useElementPosition } from "helpers/useElementPosition";
 import mod from "mod.json";
 import styles from 'modUI/laneConnectorTool/laneConnectorTool.module.scss';
-import { SimplePanel } from "components/simplePanel";
 
 interface Props {
   isEditor?: boolean;
@@ -18,14 +18,13 @@ interface Props {
   showLoadingErrorsButton?: boolean;
 }
 
-export const LaneConnectorTool = ({isEditor, showLoadingErrorsButton, onOpenLoadingResults}: Props) => {
+export const LaneConnectorTool = ({ isEditor, showLoadingErrorsButton, onOpenLoadingResults }: Props) => {
   const selected = useValue(selectedIntersection$);
   const isSelected = useMemo(() => (selected?.entity.index || 0) > 0, [selected])
   const panel = useRef<HTMLDivElement | null>(null);
 
-  const {translate} = useLocalization();
-  const {DescriptionTooltip} = VanillaComponentsResolver.instance;
-  const positionStyle: Partial<CSSProperties> = useMemo(() => ({ top:`${(isEditor ? 800: 750)}rem`, left: `55rem` }), [isEditor]);
+  const { translate } = useLocalization();
+  const positionStyle: Partial<CSSProperties> = useElementPosition(250, isEditor ? 75 : 100, isEditor ? 80 : 55, !isEditor);
   const keyBindings = useValue<ModKeyBinds>(modKeyBindings$);
 
   const {
@@ -39,7 +38,7 @@ export const LaneConnectorTool = ({isEditor, showLoadingErrorsButton, onOpenLoad
 
   return (
     <SimplePanel
-      className={classNames(styles.panel, {[styles.withIssues]: showLoadingErrorsButton})}
+      className={classNames(styles.panel, { [styles.withIssues]: showLoadingErrorsButton })}
       style={positionStyle}
       header={(<>
         <span className={styles.title}>{translate(UIKeys.LANE_CONNECTOR_TOOL)}</span>

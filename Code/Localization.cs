@@ -34,8 +34,7 @@ namespace Traffic
                     {
                         string localeId = Path.GetFileNameWithoutExtension(localeFile);
                         Logger.DebugLocale($"Loading locale {localeId} from: {localeFile}");
-                        ModLocale locale = new ModLocale(localeId, localeFile).Load(refTranslationCount);
-                        GameManager.instance.localizationManager.AddSource(localeId, locale);
+                        new ModLocale(localeId, localeFile).Load(refTranslationCount);
                     }
                 }
                 else

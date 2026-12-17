@@ -24,6 +24,7 @@ declare module "cs2/l10n" {
   	FloatThreeFractions = "floatThreeFractions",
   	Percentage = "percentage",
   	PercentageSingleFraction = "percentageSingleFraction",
+  	PercentagePrecise = "percentagePrecise",
   	Angle = "angle",
   	Length = "length",
   	Area = "area",
@@ -46,6 +47,7 @@ declare module "cs2/l10n" {
   	BodiesPerMonth = "bodiesPerMonth",
   	XP = "xp",
   	Temperature = "temperature",
+  	TemperaturePrecise = "temperaturePrecise",
   	NetElevation = "netElevation",
   	ScreenFrequency = "screenFrequency",
   	Height = "height",
@@ -85,6 +87,28 @@ declare module "cs2/l10n" {
   	value: string | null;
   	args: Record<string, LocElement> | null;
   }
+  export enum NameType {
+  	Custom = "names.CustomName",
+  	Localized = "names.LocalizedName",
+  	Formatted = "names.FormattedName"
+  }
+  export type Name = CustomName | LocalizedName | FormattedName;
+  export interface CustomName extends Typed<NameType.Custom> {
+  	name: string;
+  }
+  export interface LocalizedName extends Typed<NameType.Localized> {
+  	nameId: string;
+  }
+  export interface FormattedName extends Typed<NameType.Formatted> {
+  	nameId: string;
+  	nameArgs: {
+  		[key: string]: string;
+  	};
+  }
+  export interface LocalizedNameProps {
+  	value: Name;
+  }
+  export export const LocalizedEntityName: FC<LocalizedNameProps>;
   export interface UnitSettings {
   	timeFormat: TimeFormat;
   	temperatureUnit: TemperatureUnit;
@@ -136,28 +160,6 @@ declare module "cs2/l10n" {
   	maxMonths?: number;
   }
   export export const LocalizedDuration: LocComponent<LocalizedDurationProps>;
-  export enum NameType {
-  	Custom = "names.CustomName",
-  	Localized = "names.LocalizedName",
-  	Formatted = "names.FormattedName"
-  }
-  export type Name = CustomName | LocalizedName | FormattedName;
-  export interface CustomName extends Typed<NameType.Custom> {
-  	name: string;
-  }
-  export interface LocalizedName extends Typed<NameType.Localized> {
-  	nameId: string;
-  }
-  export interface FormattedName extends Typed<NameType.Formatted> {
-  	nameId: string;
-  	nameArgs: {
-  		[key: string]: string;
-  	};
-  }
-  export interface LocalizedNameProps {
-  	value: Name;
-  }
-  export export const LocalizedEntityName: FC<LocalizedNameProps>;
   export interface LocalizedFractionProps {
   	value: number;
   	total: number;

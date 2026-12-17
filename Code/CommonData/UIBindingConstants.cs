@@ -5,6 +5,7 @@
         public const string DEBUG_TEXTS = "debugTexts";
         public const string IS_DEBUG = "isDebugEnabled";
         public const string SET_VISIBILITY = "setVisibility";
+        public const string MOD_LOADED = "modLoaded";
         //general
         public const string TOGGLE_TOOL = "toggleTool";
         public const string KEY_BINDINGS = "keybindings";

@@ -1,4 +1,7 @@
 ﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using Colossal;
 using Colossal.Localization;
 using Game.SceneFlow;
 
@@ -8,205 +11,140 @@ namespace Traffic
     {
         internal class LocaleManager: IDisposable
         {
-            private bool _disposed;
-            private string _prevGameLocale;
+            private readonly Dictionary<string, AttachedSource> _attachedSources = new Dictionary<string, AttachedSource>();
             private LocalizationManager _vanillaLocalizationManager;
-            private VanillaLocalizationObserver _localizationObserver;
+            private ModSettings _settings;
+            private string _prevGameLocale;
+            private bool _disposed;
 
-            public LocaleManager()
+            public LocaleManager(ModSettings settings)
             {
+                _settings = settings;
                 _vanillaLocalizationManager = GameManager.instance.localizationManager;
                 _prevGameLocale = _vanillaLocalizationManager.activeLocaleId;
                 Logger.Info("Subscribing to LocalizationManager.onActiveDictionaryChanged");
+                _vanillaLocalizationManager.onActiveDictionaryChanged += OnActiveDictionaryChanged;
             }
 
-            public void RegisterVanillaLocalizationObserver(ModSettings settings)
-            {
-                _localizationObserver?.Dispose();
-                _localizationObserver = new VanillaLocalizationObserver(this, settings);
-            }
-
-            public void UseVanillaLanguage(string currentLanguage)
-            {
-                Logger.Info($"(UseVanillaLanguage) current mod locale: {currentLanguage}, gameLocale {_vanillaLocalizationManager.activeLocaleId}");
-                _localizationObserver.DisableObserver();
-                var manager = GameManager.instance.localizationManager;
-                string gameLocale = manager.activeLocaleId;
-                Logger.DebugLocale($"(UseVanillaLanguage) Checkbox checked with {true}, current {currentLanguage}, vanilla {gameLocale}");
-                Logger.DebugLocale($"(UseVanillaLanguage) Removing sources {currentLanguage}, {gameLocale} from current locale");
-                //remove custom source
-                manager.RemoveSource(gameLocale, LocaleSources[currentLanguage].Item3);
-                manager.AddSource(currentLanguage, LocaleSources[currentLanguage].Item3);
-                //remove original source
-                manager.RemoveSource(gameLocale, LocaleSources[gameLocale].Item3);
-                Logger.DebugLocale($"(UseVanillaLanguage) Add source {gameLocale} => {gameLocale}");
-                //set modified source (might be original if mod language is matching with vanilla)
-                manager.AddSource(gameLocale, LocaleSources[gameLocale].Item3);
-                _localizationObserver.EnableObserver();
-            }
-
-            public void UseCustomLanguage(string customLanguage)
+            public (string, bool) ApplySettings(bool useGameLanguage, string currentLanguage)
             {
                 string gameLocale = _vanillaLocalizationManager.activeLocaleId;
-                Logger.Info($"(UseCustomLanguage) mod locale: {customLanguage}, gameLocale {gameLocale}");
+                _prevGameLocale = gameLocale;
+                Logger.Info($"(ApplySettings) game locale {gameLocale} UseGameLocale: {useGameLanguage} mod locale: {currentLanguage}");
+                if (!useGameLanguage && !LocaleSources.ContainsKey(currentLanguage))
+                {
+                    Logger.Info($"Custom mod locale {currentLanguage} not found, falling back to the game locale {gameLocale}");
+                    useGameLanguage = true;
+                }
+
+                string modLocale = useGameLanguage ? gameLocale : currentLanguage;
+                AttachSources(gameLocale, modLocale);
+                return (modLocale, useGameLanguage);
             }
 
-            public void UseLocale(string locale, string currentLocale, bool useGameLocale)
+            public void UseLanguage(bool useGameLanguage, string modLocale)
             {
-                if (useGameLocale)
+                string gameLocale = _vanillaLocalizationManager.activeLocaleId;
+                Logger.Info($"(UseLanguage) UseGameLanguage: {useGameLanguage}, mod locale: {modLocale}, game locale: {gameLocale}");
+                AttachSources(gameLocale, useGameLanguage ? gameLocale : modLocale);
+            }
+
+            private void OnActiveDictionaryChanged()
+            {
+                string gameLocale = _vanillaLocalizationManager.activeLocaleId;
+                if (gameLocale == _prevGameLocale)
                 {
                     return;
                 }
 
-                if (!LocaleSources.ContainsKey(locale))
+                Logger.DebugLocale($"(OnActiveDictionaryChanged) Game locale {_prevGameLocale} -> {gameLocale}, UseGameLanguage: {_settings.UseGameLanguage}, mod locale: {_settings.CurrentLocale}");
+                _prevGameLocale = gameLocale;
+                if (_settings.UseGameLanguage)
                 {
-                    Logger.Warning($"Unsupported locale: {locale}");
+                    _settings.CurrentLocale = gameLocale;
+                }
+                AttachSources(gameLocale, _settings.CurrentLocale);
+            }
+
+            private void AttachSources(string gameLocale, string modLocaleForGameLocale)
+            {
+                foreach (string localeId in LocaleSources.Keys.Union(_attachedSources.Keys).ToList())
+                {
+                    if (localeId != gameLocale)
+                    {
+                        Attach(localeId, localeId);
+                    }
+                }
+                Attach(gameLocale, modLocaleForGameLocale);
+            }
+
+            private void Attach(string localeId, string modLocale)
+            {
+                IDictionarySource source = LocaleSources.TryGetValue(modLocale, out var entry) ? entry.Item3 : null;
+                _attachedSources.TryGetValue(localeId, out AttachedSource attached);
+                if (attached?.Source == source)
+                {
                     return;
                 }
-                
-                _localizationObserver.DisableObserver();
-                string gameLocale = _vanillaLocalizationManager.activeLocaleId;
-                Logger.DebugLocale($"(UseLocale) Current Locale {currentLocale} changing to.. {locale} | Vanilla: {gameLocale}");
-                Logger.DebugLocale($"(UseLocale) Removing sources {gameLocale}, {currentLocale}, {locale} from current locale");
-                //remove original source
-                _vanillaLocalizationManager.RemoveSource(gameLocale, LocaleSources[gameLocale].Item3);
-                //remove modified source
-                _vanillaLocalizationManager.RemoveSource(gameLocale, LocaleSources[currentLocale].Item3);
-                //remove modified source (in case of swapping from the same)
-                _vanillaLocalizationManager.RemoveSource(gameLocale, LocaleSources[locale].Item3);
-                Logger.DebugLocale($"(UseLocale) Add source {locale} => {gameLocale}");
-                //set modified source (might be original if mod language is matching with vanilla)
-                _vanillaLocalizationManager.AddSource(gameLocale, LocaleSources[locale].Item3);
-                Logger.DebugLocale($"(UseLocale) Done!");
-                _localizationObserver.EnableObserver();
+
+                if (attached != null)
+                {
+                    Logger.DebugLocale($"(Attach) Removing {attached} from {localeId}");
+                    _attachedSources.Remove(localeId);
+                    _vanillaLocalizationManager.RemoveSource(localeId, attached);
+                    attached.Detach();
+                }
+
+                if (source != null)
+                {
+                    AttachedSource newSource = new AttachedSource(source);
+                    Logger.DebugLocale($"(Attach) Adding {newSource} to {localeId}");
+                    _attachedSources[localeId] = newSource;
+                    _vanillaLocalizationManager.AddSource(localeId, newSource);
+                }
             }
-            
+
             public void Dispose()
             {
                 if (_disposed) return;
-                
-                _localizationObserver.Dispose();
-                _localizationObserver = null;
+
+                Logger.Info("Unsubscribing from LocalizationManager.onActiveDictionaryChanged");
+                _vanillaLocalizationManager.onActiveDictionaryChanged -= OnActiveDictionaryChanged;
                 _vanillaLocalizationManager = null;
-                
+                _settings = null;
+
                 _disposed = true;
             }
 
-            private class VanillaLocalizationObserver: IDisposable
+            // LocalizationManager remembers every (locale, source) pair given to AddSource: it ignores the pair after RemoveSource and re-adds it on a bulk asset reload
+            private sealed class AttachedSource : IDictionarySource
             {
-                private LocaleManager _localeManager;
-                private ModSettings _settings;
-                private bool _disableChangeCallback;
-                
-                internal VanillaLocalizationObserver(LocaleManager localeManager, ModSettings settings)
+                public IDictionarySource Source { get; private set; }
+
+                public AttachedSource(IDictionarySource source)
                 {
-                    _localeManager = localeManager;
-                    _settings = settings;
-                    
-                    GameManager.instance.localizationManager.onActiveDictionaryChanged += OnActiveDictionaryChanged;
+                    Source = source;
                 }
 
-                internal void EnableObserver()
+                public void Detach()
                 {
-                    _disableChangeCallback = false;
+                    Source = null;
                 }
 
-                internal void DisableObserver()
+                public IEnumerable<KeyValuePair<string, string>> ReadEntries(IList<IDictionaryEntryError> errors, Dictionary<string, int> indexCounts)
                 {
-                    _disableChangeCallback = true;
-                }
-                
-                private void OnActiveDictionaryChanged()
-                {
-                    if (_disableChangeCallback)
-                    {
-                        Logger.DebugLocale($"(OnActiveDictionaryChanged) Skip Callback! UseGameLanguage {_settings.UseGameLanguage}, mod locale: {_settings.CurrentLocale}");
-                        return;
-                    }
-
-                    var vanillaLocalizationManager = GameManager.instance.localizationManager;
-                    string lastLocale = _localeManager._prevGameLocale;
-                    string newLocale = _localeManager._vanillaLocalizationManager.activeLocaleId;
-                    Logger.DebugLocale("(OnActiveDictionaryChanged) Dictionary changed!" +
-                        $" Game locale: (last){lastLocale}, (new){vanillaLocalizationManager.activeLocaleId}," +
-                        $" Current mod locale: {_settings.CurrentLocale}," +
-                        $" Loaded mod locales: {LocaleSources.Count}");
-
-                    if (_settings.UseGameLanguage)
-                    {
-                        Logger.DebugLocale($"Use Default locale {lastLocale} -> {newLocale}, mod locale: {_settings.CurrentLocale}");
-                        //update Language dropdown value only
-                        _settings.CurrentLocale = newLocale;
-                        if (!vanillaLocalizationManager.activeDictionary.ContainsID(GetLanguageNameLocaleID()))
-                        {
-                            Logger.Warning($"(Use Default locale) Missing LocaleID in {newLocale}");
-                        }
-                    }
-                    else
-                    {
-                        Logger.DebugLocale($"Use Custom locale {lastLocale} -> {newLocale}, mod locale: {_settings.CurrentLocale}");
-                        string currentLocale = _settings.CurrentLocale;
-                        if (LocaleSources.ContainsKey(newLocale) &&
-                            LocaleSources.ContainsKey(currentLocale))
-                        {
-                            DisableObserver();
-                            Logger.DebugLocale($"Matching Custom locale {currentLocale} ({lastLocale} -> {newLocale})");
-                            vanillaLocalizationManager.RemoveSource(lastLocale, LocaleSources[currentLocale].Item3);
-                            if (lastLocale != newLocale)
-                            {
-                                //make sure previous locale was reset to original
-                                vanillaLocalizationManager.AddSource(lastLocale, LocaleSources[lastLocale].Item3);
-                            }
-                            // remove and add again current source dictionary
-                            vanillaLocalizationManager.RemoveSource(newLocale, LocaleSources[currentLocale].Item3);
-                            vanillaLocalizationManager.AddSource(newLocale, LocaleSources[currentLocale].Item3);
-                            EnableObserver();
-                        }
-                    }
-
-                    _localeManager._prevGameLocale = newLocale;
+                    return Source?.ReadEntries(errors, indexCounts) ?? Enumerable.Empty<KeyValuePair<string, string>>();
                 }
 
-                public void Dispose()
+                public void Unload()
                 {
-                    Logger.Info("Unsubscribing from LocalizationManager.onActiveDictionaryChanged");
-                    GameManager.instance.localizationManager.onActiveDictionaryChanged -= OnActiveDictionaryChanged;
-                    _localeManager = null;
-                    _settings = null;
+                    Source?.Unload();
                 }
-            }
 
-            public static (string, bool) ApplySettings(string gameLocale, bool useGameLanguage, string currentLanguage)
-            {
-                Logger.Info($"(ApplySettings) game locale {gameLocale} UseGameLocale: {useGameLanguage} mod locale: {currentLanguage}");
-                if (!useGameLanguage)
+                public override string ToString()
                 {
-                    Logger.Info($"Applying custom mod locale {currentLanguage} | current game locale: {gameLocale}");
-                    LocalizationManager manager = GameManager.instance.localizationManager;
-                    if (!LocaleSources.ContainsKey(currentLanguage))
-                    {
-                        Logger.Info($"Custom mod locale {currentLanguage} not found, fallback to English, useGameLanguage ");
-                        manager.RemoveSource(gameLocale, LocaleSources["en-US"].Item3);
-                        manager.AddSource(gameLocale, LocaleSources["en-US"].Item3);
-                        return (currentLanguage, true);
-                    }
-                        
-                    //remove original source
-                    manager.RemoveSource(gameLocale, LocaleSources[gameLocale].Item3);
-                    //remove modified source
-                    manager.RemoveSource(gameLocale, LocaleSources[currentLanguage].Item3);
-                    //add modified source
-                    manager.AddSource(gameLocale, LocaleSources[currentLanguage].Item3);
-                    return (currentLanguage, false);
+                    return Source?.ToString() ?? "Traffic.Locale.Detached";
                 }
-                
-                if (currentLanguage != gameLocale)
-                {
-                    Logger.Info($"Use Game Language - detected different mod locale ({currentLanguage}) than currently set in the game settings ({gameLocale}). Falling back to the game locale");
-                    return (gameLocale, true);
-                }
-                
-                return (currentLanguage, true);
             }
         }
     }

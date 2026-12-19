@@ -20,6 +20,11 @@ namespace Traffic
         usages: new[] { ModKeyUsages.ModToolActive })]
     [SettingsUIKeyboardAction(KeyBindAction.ToggleLaneConnectorTool, Usages.kDefaultUsage, Usages.kEditorUsage, Usages.kToolUsage)]
     [SettingsUIKeyboardAction(KeyBindAction.TogglePrioritiesTool, Usages.kDefaultUsage, Usages.kEditorUsage, Usages.kToolUsage)]
+    [SettingsUIKeyboardAction(KeyBindAction.CopyConnections, Usages.kToolUsage, ModKeyUsages.LaneConnectorToolActive)]
+    [SettingsUIKeyboardAction(KeyBindAction.PasteConnections, Usages.kToolUsage, ModKeyUsages.LaneConnectorToolActive)]
+    [SettingsUIKeyboardAction(KeyBindAction.RotateConnectionsLeft, Usages.kToolUsage, ModKeyUsages.LaneConnectorToolActive)]
+    [SettingsUIKeyboardAction(KeyBindAction.RotateConnectionsRight, Usages.kToolUsage, ModKeyUsages.LaneConnectorToolActive)]
+    [SettingsUIKeyboardAction(KeyBindAction.ApplyConnections, Usages.kToolUsage, ModKeyUsages.LaneConnectorToolActive)]
     [SettingsUIKeyboardAction(KeyBindAction.RemoveAllConnections, Usages.kToolUsage, ModKeyUsages.LaneConnectorToolActive)]
     [SettingsUIKeyboardAction(KeyBindAction.RemoveUTurns, Usages.kToolUsage, ModKeyUsages.LaneConnectorToolActive)]
     [SettingsUIKeyboardAction(KeyBindAction.RemoveUnsafe, Usages.kToolUsage, ModKeyUsages.LaneConnectorToolActive)]
@@ -68,6 +73,26 @@ namespace Traffic
         public ProxyBinding LaneConnectorToolActionGamepad { get; set; }
 #endif
         
+        [SettingsUISection(KeybindingsTab, SelectedNodeSection)]
+        [SettingsUIKeyboardBinding(BindingKeyboard.C, KeyBindAction.CopyConnections, ctrl: true)]
+        public ProxyBinding CopyConnections { get; set; }
+
+        [SettingsUISection(KeybindingsTab, SelectedNodeSection)]
+        [SettingsUIKeyboardBinding(BindingKeyboard.V, KeyBindAction.PasteConnections, ctrl: true)]
+        public ProxyBinding PasteConnections { get; set; }
+
+        [SettingsUISection(KeybindingsTab, SelectedNodeSection)]
+        [SettingsUIKeyboardBinding(BindingKeyboard.R, KeyBindAction.RotateConnectionsLeft, shift: true)]
+        public ProxyBinding RotateConnectionsLeft { get; set; }
+
+        [SettingsUISection(KeybindingsTab, SelectedNodeSection)]
+        [SettingsUIKeyboardBinding(BindingKeyboard.R, KeyBindAction.RotateConnectionsRight)]
+        public ProxyBinding RotateConnectionsRight { get; set; }
+
+        [SettingsUISection(KeybindingsTab, SelectedNodeSection)]
+        [SettingsUIKeyboardBinding(BindingKeyboard.Enter, KeyBindAction.ApplyConnections)]
+        public ProxyBinding ApplyConnections { get; set; }
+
         [SettingsUISection(KeybindingsTab, SelectedNodeSection)]
         [SettingsUIKeyboardBinding(BindingKeyboard.Digit1, KeyBindAction.RemoveAllConnections, ctrl: true)]
         public ProxyBinding RemoveIntersectionConnections { get; set; }
@@ -163,6 +188,11 @@ namespace Traffic
             internal const string CancelTool = "CancelToolAction";
             internal const string ToggleLaneConnectorTool = "ToggleLaneConnectorTool";
             internal const string TogglePrioritiesTool = "TogglePrioritiesTool";
+            internal const string CopyConnections = "CopyConnections";
+            internal const string PasteConnections = "PasteConnections";
+            internal const string RotateConnectionsLeft = "RotateConnectionsLeft";
+            internal const string RotateConnectionsRight = "RotateConnectionsRight";
+            internal const string ApplyConnections = "ApplyConnections";
             internal const string RemoveAllConnections = "RemoveAllConnections";
             internal const string RemoveUTurns = "RemoveUTurns";
             internal const string RemoveUnsafe = "RemoveUnsafe";

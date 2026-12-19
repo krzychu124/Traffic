@@ -210,6 +210,11 @@ namespace Traffic.Tools
             // Actions
             _applyAction = ModSettings.Instance.GetAction(ModSettings.KeyBindAction.ApplyTool);
             _secondaryApplyAction = ModSettings.Instance.GetAction(ModSettings.KeyBindAction.CancelTool);
+            _copyConnections = ModSettings.Instance.GetAction(ModSettings.KeyBindAction.CopyConnections);
+            _pasteConnections = ModSettings.Instance.GetAction(ModSettings.KeyBindAction.PasteConnections);
+            _rotateConnectionsLeft = ModSettings.Instance.GetAction(ModSettings.KeyBindAction.RotateConnectionsLeft);
+            _rotateConnectionsRight = ModSettings.Instance.GetAction(ModSettings.KeyBindAction.RotateConnectionsRight);
+            _applyConnections = ModSettings.Instance.GetAction(ModSettings.KeyBindAction.ApplyConnections);
             _removeAllConnectionsAction = ModSettings.Instance.GetAction(ModSettings.KeyBindAction.RemoveAllConnections);
             _removeUTurnsAction = ModSettings.Instance.GetAction(ModSettings.KeyBindAction.RemoveUTurns);
             _removeUnsafeAction = ModSettings.Instance.GetAction(ModSettings.KeyBindAction.RemoveUnsafe);
@@ -282,6 +287,7 @@ namespace Traffic.Tools
         protected override void OnStopRunning() {
             base.OnStopRunning();
             Logger.Debug($"Stopping {nameof(LaneConnectorToolSystem)}");
+            ClearClipboardPreview();
             _mainCamera = null;
             _selectedNode = Entity.Null;
             _nodeElevation.value = 0f;
@@ -577,6 +583,10 @@ namespace Traffic.Tools
             }
 
             UpdateToolActions(true);
+            if (HandleClipboard(inputDeps, out JobHandle clipboardHandle))
+            {
+                return clipboardHandle;
+            }
             if ((m_ToolRaycastSystem.raycastFlags & (RaycastFlags.DebugDisable | RaycastFlags.UIDisable)) == 0)
             {
                 if (CheckToolboxActions(inputDeps, out JobHandle resultHandle))
@@ -898,10 +908,21 @@ namespace Traffic.Tools
                 _lastControlPoint = default;
                 _controlPoints.Clear();             
                 applyMode = ApplyMode.Clear;
-                return UpdateDefinitions(inputDeps);
+                JobHandle definitions = UpdateDefinitions(inputDeps);
+                if (_pendingPaste != null)
+                {
+                    var commands = _toolOutputBarrier.CreateCommandBuffer();
+                    foreach (var edit in _pendingPaste) edit.Write(commands);
+                }
+                return definitions;
             }
-            
+
             bool isAllowed = (IsApplyAllowed(useVanilla: false) && !_tempConnectionQuery.IsEmptyIgnoreFilter);
+            if (_pendingPaste != null)
+            {
+                isAllowed = isAllowed && IsPasteComplete();
+                ClearClipboardPreview(isAllowed ? Localization.UIKeys.CLIPBOARD_APPLIED : Localization.UIKeys.CLIPBOARD_REJECTED);
+            }
             ToolUXSoundSettingsData uxSounds = _soundQuery.GetSingleton<ToolUXSoundSettingsData>();
             _audioManager.PlayUISound(isAllowed ? uxSounds.m_SelectEntitySound : uxSounds.m_NetCancelSound);
             
@@ -977,6 +998,7 @@ namespace Traffic.Tools
             CleanupIntersectionHelpers();
             ToggleToolManaged(node);
             CleanupEditIntersection();
+            ClearClipboardPreview();
             _selectedNode = node;
             _modUISystem.SelectedIntersection = new ModUISystem.SelectedIntersectionData() { entity = node };
             if (node != Entity.Null) {
@@ -1089,7 +1111,12 @@ namespace Traffic.Tools
         private void UpdateToolActions(bool enable)
         {
             //toolbox actions
-            bool toolboxActive = _state > State.Default && enable;
+            bool selected = enable && _state == State.SelectingSourceConnector;
+            _copyConnections.shouldBeEnabled = selected && !PreviewingClipboard;
+            _pasteConnections.shouldBeEnabled = selected && !PreviewingClipboard && _copiedLayout != null;
+            _rotateConnectionsLeft.shouldBeEnabled = _rotateConnectionsRight.shouldBeEnabled = selected && _rotations.Length > 1;
+            _applyConnections.shouldBeEnabled = selected && PreviewingClipboard;
+            bool toolboxActive = _state > State.Default && enable && !PreviewingClipboard;
             _removeAllConnectionsAction.shouldBeEnabled = toolboxActive;
             _removeUTurnsAction.shouldBeEnabled = toolboxActive;
             _removeUnsafeAction.shouldBeEnabled = toolboxActive;
@@ -1097,6 +1124,7 @@ namespace Traffic.Tools
 
         internal void ResetAllConnections()
         {
+            ClearClipboardPreview();
             Logger.DebugTool("Resetting All Lane Connections");
             _lastControlPoint = default;
             _selectedNode = Entity.Null;

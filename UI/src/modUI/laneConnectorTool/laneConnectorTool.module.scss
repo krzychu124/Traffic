@@ -18,6 +18,55 @@
 .title {
   padding: 5rem;
 }
+
+.clipboardRow {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  margin-bottom: 5rem;
+
+  &:last-child {
+    margin-bottom: 0;
+  }
+}
+
+.clipboardCell {
+  flex: 1;
+
+  & + .clipboardCell {
+    margin-left: 5rem;
+  }
+
+  .actionButton, .disabledAction {
+    width: 100%;
+    padding: 2rem 4rem;
+  }
+
+  .disabledAction {
+    background-color: #0f1013;
+    border-radius: 4rem;
+    opacity: 0.45;
+  }
+}
+
+.rotation {
+  min-width: 36rem;
+  align-self: center;
+  text-align: center;
+}
+
+.status, .preview {
+  align-self: center;
+  text-align: center;
+  margin-bottom: 5rem;
+  font-size: 14rem;
+  color: var(--accentColorNormal);
+}
+
+.preview {
+  color: #ffce4d;
+}
+
 .selectIntersectionMessage {
   padding: 5rem;
   align-self: center;

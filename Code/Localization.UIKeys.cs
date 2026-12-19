@@ -12,6 +12,27 @@
             public const string PRIORITIES_TOOL_DESCRIPTION = Mod.MOD_NAME + ".UI.Tools[Priorities].Description";
             public const string SELECT_INTERSECTION = Mod.MOD_NAME + ".UI.Tools[LaneConnector].SelectIntersectionMessage";
             /*lane connector toolbox*/
+            public const string CLIPBOARD_COPY = Mod.MOD_NAME + ".UI.Tools[LaneConnector].Clipboard[COPY]";
+            public const string CLIPBOARD_PASTE = Mod.MOD_NAME + ".UI.Tools[LaneConnector].Clipboard[PASTE]";
+            public const string CLIPBOARD_LEFT = Mod.MOD_NAME + ".UI.Tools[LaneConnector].Clipboard[LEFT]";
+            public const string CLIPBOARD_RIGHT = Mod.MOD_NAME + ".UI.Tools[LaneConnector].Clipboard[RIGHT]";
+            public const string CLIPBOARD_APPLY = Mod.MOD_NAME + ".UI.Tools[LaneConnector].Clipboard[APPLY]";
+            public const string CLIPBOARD_CANCEL = Mod.MOD_NAME + ".UI.Tools[LaneConnector].Clipboard[CANCEL]";
+            public const string CLIPBOARD_COPY_HINT = Mod.MOD_NAME + ".UI.Tools[LaneConnector].Clipboard[COPY_HINT]";
+            public const string CLIPBOARD_PASTE_HINT = Mod.MOD_NAME + ".UI.Tools[LaneConnector].Clipboard[PASTE_HINT]";
+            public const string CLIPBOARD_ROTATE_HINT = Mod.MOD_NAME + ".UI.Tools[LaneConnector].Clipboard[ROTATE_HINT]";
+            public const string CLIPBOARD_APPLY_HINT = Mod.MOD_NAME + ".UI.Tools[LaneConnector].Clipboard[APPLY_HINT]";
+            public const string CLIPBOARD_CANCEL_HINT = Mod.MOD_NAME + ".UI.Tools[LaneConnector].Clipboard[CANCEL_HINT]";
+            public const string CLIPBOARD_COPIED = Mod.MOD_NAME + ".UI.Tools[LaneConnector].Clipboard[COPIED]";
+            public const string CLIPBOARD_APPLIED = Mod.MOD_NAME + ".UI.Tools[LaneConnector].Clipboard[APPLIED]";
+            public const string CLIPBOARD_PREVIEW = Mod.MOD_NAME + ".UI.Tools[LaneConnector].Clipboard[PREVIEW]";
+            public const string CLIPBOARD_INCOMPATIBLE = Mod.MOD_NAME + ".UI.Tools[LaneConnector].Clipboard[INCOMPATIBLE]";
+            public const string CLIPBOARD_ARM_COUNT = Mod.MOD_NAME + ".UI.Tools[LaneConnector].Clipboard[ARM_COUNT]";
+            public const string CLIPBOARD_UNAVAILABLE = Mod.MOD_NAME + ".UI.Tools[LaneConnector].Clipboard[UNAVAILABLE]";
+            public const string CLIPBOARD_CHANGED = Mod.MOD_NAME + ".UI.Tools[LaneConnector].Clipboard[CHANGED]";
+            public const string CLIPBOARD_REJECTED = Mod.MOD_NAME + ".UI.Tools[LaneConnector].Clipboard[REJECTED]";
+            public const string CLIPBOARD_CLOSED = Mod.MOD_NAME + ".UI.Tools[LaneConnector].Clipboard[CLOSED]";
+            public const string CLIPBOARD_COUNT = Mod.MOD_NAME + ".UI.Tools[LaneConnector].Clipboard[COUNT]";
             public const string REMOVE_ALL_CONNECTIONS = Mod.MOD_NAME + ".UI.Tools[LaneConnector].Toolbox.Action[RemoveAllConnections]";
             public const string REMOVE_U_TURNS = Mod.MOD_NAME + ".UI.Tools[LaneConnector].Toolbox.Action[RemoveUturns]";
             public const string REMOVE_UNSAFE = Mod.MOD_NAME + ".UI.Tools[LaneConnector].Toolbox.Action[RemoveUnsafe]";

@@ -61,6 +61,8 @@ namespace Traffic.UISystems
             _resetIntersectionAction = ModSettings.Instance.GetAction(ModSettings.KeyBindAction.ResetIntersectionToDefaults);
 
             //ui bindings
+            AddUpdateBinding(new GetterValueBinding<LaneClipboardState>(Mod.MOD_NAME, UIBindingConstants.CLIPBOARD, () => _laneConnectorTool.ClipboardState));
+            AddBinding(new TriggerBinding<ClipboardAction>(Mod.MOD_NAME, UIBindingConstants.CLIPBOARD_ACTION, _laneConnectorTool.RequestClipboardAction, new EnumReader<ClipboardAction>()));
             AddUpdateBinding(new GetterValueBinding<SelectedIntersectionData>(Mod.MOD_NAME, UIBindingConstants.SELECTED_INTERSECTION, () => SelectedIntersection));
             AddUpdateBinding(new GetterValueBinding<bool>(Mod.MOD_NAME, UIBindingConstants.LOADING_ERRORS_PRESENT, () => HasLoadingErrors));
             AddUpdateBinding(new GetterValueBinding<int>(Mod.MOD_NAME, UIBindingConstants.CURRENT_TOOL_MODE, () => CurrentToolMode));
@@ -154,7 +156,7 @@ namespace Traffic.UISystems
 
         public void ApplyActionOverlayPreview()
         {
-            if (_laneConnectorTool.Enabled)
+            if (_laneConnectorTool.Enabled && !_laneConnectorTool.PreviewingClipboard)
             {
                 _laneConnectorTool.ToolMode = LaneConnectorToolSystem.Mode.ApplyQuickModifications;
             }
@@ -309,6 +311,43 @@ namespace Traffic.UISystems
             }
         }
 
+        public enum ClipboardAction
+        {
+            None,
+            Copy,
+            Paste,
+            RotateLeft,
+            RotateRight,
+            Apply,
+            Cancel
+        }
+
+        public struct LaneClipboardState : IJsonWritable
+        {
+            public bool enabled;
+            public int connections;
+            public int orientation;
+            public int rotations;
+            public string message;
+
+            public void Write(IJsonWriter writer)
+            {
+                writer.TypeBegin(GetType().FullName);
+                writer.PropertyName(nameof(enabled));
+                writer.Write(enabled);
+                writer.PropertyName(nameof(connections));
+                writer.Write(connections);
+                writer.PropertyName(nameof(orientation));
+                writer.Write(orientation);
+                writer.PropertyName(nameof(rotations));
+                writer.Write(rotations);
+                writer.PropertyName(nameof(message));
+                writer.Write(message);
+                writer.TypeEnd();
+            }
+        }
+
+
         public enum ActionOverlayPreview
         {
             None,
@@ -345,6 +384,11 @@ namespace Traffic.UISystems
             //TODO Gamepad support (pass multiple or choose based on current input type)
             public ProxyBinding laneConnectorTool;        
             public ProxyBinding prioritiesTool;
+            public ProxyBinding copyConnections;
+            public ProxyBinding pasteConnections;
+            public ProxyBinding rotateConnectionsLeft;
+            public ProxyBinding rotateConnectionsRight;
+            public ProxyBinding applyConnections;
             public ProxyBinding removeAllConnections;
             public ProxyBinding removeUTurns;
             public ProxyBinding removeUnsafe;
@@ -362,6 +406,16 @@ namespace Traffic.UISystems
                 writer.Write(laneConnectorTool);
                 writer.PropertyName(nameof(prioritiesTool));
                 writer.Write(prioritiesTool);
+                writer.PropertyName(nameof(copyConnections));
+                writer.Write(copyConnections);
+                writer.PropertyName(nameof(pasteConnections));
+                writer.Write(pasteConnections);
+                writer.PropertyName(nameof(rotateConnectionsLeft));
+                writer.Write(rotateConnectionsLeft);
+                writer.PropertyName(nameof(rotateConnectionsRight));
+                writer.Write(rotateConnectionsRight);
+                writer.PropertyName(nameof(applyConnections));
+                writer.Write(applyConnections);
                 writer.PropertyName(nameof(removeAllConnections));
                 writer.Write(removeAllConnections);
                 writer.PropertyName(nameof(removeUTurns));
@@ -397,6 +451,21 @@ namespace Traffic.UISystems
                             break;
                         case ModSettings.KeyBindAction.TogglePrioritiesTool:
                             prioritiesTool = proxyAction.bindings.FirstOrDefault();
+                            break;
+                        case ModSettings.KeyBindAction.CopyConnections:
+                            copyConnections = proxyAction.bindings.FirstOrDefault();
+                            break;
+                        case ModSettings.KeyBindAction.PasteConnections:
+                            pasteConnections = proxyAction.bindings.FirstOrDefault();
+                            break;
+                        case ModSettings.KeyBindAction.RotateConnectionsLeft:
+                            rotateConnectionsLeft = proxyAction.bindings.FirstOrDefault();
+                            break;
+                        case ModSettings.KeyBindAction.RotateConnectionsRight:
+                            rotateConnectionsRight = proxyAction.bindings.FirstOrDefault();
+                            break;
+                        case ModSettings.KeyBindAction.ApplyConnections:
+                            applyConnections = proxyAction.bindings.FirstOrDefault();
                             break;
                         case ModSettings.KeyBindAction.RemoveAllConnections:
                             removeAllConnections = proxyAction.bindings.FirstOrDefault();
@@ -435,6 +504,7 @@ namespace Traffic.UISystems
 
         public void PreDeserialize(Context context)
         {
+            _laneConnectorTool.ResetClipboard();
             _selectedIntersectionData = new SelectedIntersectionData();
             _affectedIntersections.Clear();
             _affectedIntersectionsBinding?.TriggerUpdate();

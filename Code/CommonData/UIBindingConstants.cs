@@ -18,6 +18,8 @@
         public const string PRIORITIES_TOOL = "Priorities Tool";
         
         // lane connector tool
+        public const string CLIPBOARD = "laneClipboard";
+        public const string CLIPBOARD_ACTION = "laneClipboardAction";
         public const string SET_ACTION_OVERLAY_PREVIEW = "setActionOverlayPreview";
         public const string SELECTED_INTERSECTION = "selectedIntersection";
         public const string APPLY_TOOL_ACTION_PREVIEW = "applyToolActionPreview";

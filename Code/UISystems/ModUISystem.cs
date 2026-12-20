@@ -53,7 +53,9 @@ namespace Traffic.UISystems
             _priorityTool = World.GetOrCreateSystemManaged<PriorityToolSystem>();
 
             //keybindings
+            // The UI can read the bindings before the settings are applied for the first time.
             _keyBindings = new ModKeyBinds();
+            _keyBindings.UpdateStrings(ModSettings.Instance.GetActions());
             _toggleLaneConnectorToolAction = ModSettings.Instance.GetAction(ModSettings.KeyBindAction.ToggleLaneConnectorTool);
             _togglePrioritiesToolAction = ModSettings.Instance.GetAction(ModSettings.KeyBindAction.TogglePrioritiesTool);
             _applyAction = ModSettings.Instance.GetAction(ModSettings.KeyBindAction.ApplyTool);

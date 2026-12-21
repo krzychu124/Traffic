@@ -63,10 +63,11 @@ namespace Traffic
         private void Load(UpdateSystem updateSystem)
         {
             CompatibilityChecks.TrySearchingForIncompatibleTLEOnBepinEx();
+            ModSetting defaultSettings = new ModSettings(this, true);
             Settings = new ModSettings(this, false);
             Settings.RegisterKeyBindings();
             Settings.RegisterInOptionsUI();
-            Colossal.IO.AssetDatabase.AssetDatabase.global.LoadSettings(ModSettings.SETTINGS_ASSET_NAME, Settings, new ModSettings(this, true));
+            Colossal.IO.AssetDatabase.AssetDatabase.global.LoadSettings(ModSettings.SETTINGS_ASSET_NAME, Settings, defaultSettings);
             if (!GameManager.instance.localizationManager.activeDictionary.ContainsID(Settings.GetSettingsLocaleID()))
             {
                 var source = new Localization.LocaleEN(Settings);

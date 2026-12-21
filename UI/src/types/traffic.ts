@@ -18,6 +18,8 @@ export class UIBindingConstants
 	public static OVERLAY_MODE: string = `overlayMode`;
 	public static LANE_CONNECTOR_TOOL: string = `Lane Connector Tool`;
 	public static PRIORITIES_TOOL: string = `Priorities Tool`;
+	public static CLIPBOARD: string = `laneClipboard`;
+	public static CLIPBOARD_ACTION: string = `laneClipboardAction`;
 	public static SET_ACTION_OVERLAY_PREVIEW: string = `setActionOverlayPreview`;
 	public static SELECTED_INTERSECTION: string = `selectedIntersection`;
 	public static APPLY_TOOL_ACTION_PREVIEW: string = `applyToolActionPreview`;
@@ -35,6 +37,27 @@ export class UIKeys
 	public static LANE_CONNECTOR_TOOL_DESCRIPTION: string = `Traffic.UI.Tools[LaneConnector].Description`;
 	public static PRIORITIES_TOOL_DESCRIPTION: string = `Traffic.UI.Tools[Priorities].Description`;
 	public static SELECT_INTERSECTION: string = `Traffic.UI.Tools[LaneConnector].SelectIntersectionMessage`;
+	public static CLIPBOARD_COPY: string = `Traffic.UI.Tools[LaneConnector].Clipboard[COPY]`;
+	public static CLIPBOARD_PASTE: string = `Traffic.UI.Tools[LaneConnector].Clipboard[PASTE]`;
+	public static CLIPBOARD_LEFT: string = `Traffic.UI.Tools[LaneConnector].Clipboard[LEFT]`;
+	public static CLIPBOARD_RIGHT: string = `Traffic.UI.Tools[LaneConnector].Clipboard[RIGHT]`;
+	public static CLIPBOARD_APPLY: string = `Traffic.UI.Tools[LaneConnector].Clipboard[APPLY]`;
+	public static CLIPBOARD_CANCEL: string = `Traffic.UI.Tools[LaneConnector].Clipboard[CANCEL]`;
+	public static CLIPBOARD_COPY_HINT: string = `Traffic.UI.Tools[LaneConnector].Clipboard[COPY_HINT]`;
+	public static CLIPBOARD_PASTE_HINT: string = `Traffic.UI.Tools[LaneConnector].Clipboard[PASTE_HINT]`;
+	public static CLIPBOARD_ROTATE_HINT: string = `Traffic.UI.Tools[LaneConnector].Clipboard[ROTATE_HINT]`;
+	public static CLIPBOARD_APPLY_HINT: string = `Traffic.UI.Tools[LaneConnector].Clipboard[APPLY_HINT]`;
+	public static CLIPBOARD_CANCEL_HINT: string = `Traffic.UI.Tools[LaneConnector].Clipboard[CANCEL_HINT]`;
+	public static CLIPBOARD_COPIED: string = `Traffic.UI.Tools[LaneConnector].Clipboard[COPIED]`;
+	public static CLIPBOARD_APPLIED: string = `Traffic.UI.Tools[LaneConnector].Clipboard[APPLIED]`;
+	public static CLIPBOARD_PREVIEW: string = `Traffic.UI.Tools[LaneConnector].Clipboard[PREVIEW]`;
+	public static CLIPBOARD_INCOMPATIBLE: string = `Traffic.UI.Tools[LaneConnector].Clipboard[INCOMPATIBLE]`;
+	public static CLIPBOARD_ARM_COUNT: string = `Traffic.UI.Tools[LaneConnector].Clipboard[ARM_COUNT]`;
+	public static CLIPBOARD_UNAVAILABLE: string = `Traffic.UI.Tools[LaneConnector].Clipboard[UNAVAILABLE]`;
+	public static CLIPBOARD_CHANGED: string = `Traffic.UI.Tools[LaneConnector].Clipboard[CHANGED]`;
+	public static CLIPBOARD_REJECTED: string = `Traffic.UI.Tools[LaneConnector].Clipboard[REJECTED]`;
+	public static CLIPBOARD_CLOSED: string = `Traffic.UI.Tools[LaneConnector].Clipboard[CLOSED]`;
+	public static CLIPBOARD_COUNT: string = `Traffic.UI.Tools[LaneConnector].Clipboard[COUNT]`;
 	public static REMOVE_ALL_CONNECTIONS: string = `Traffic.UI.Tools[LaneConnector].Toolbox.Action[RemoveAllConnections]`;
 	public static REMOVE_U_TURNS: string = `Traffic.UI.Tools[LaneConnector].Toolbox.Action[RemoveUturns]`;
 	public static REMOVE_UNSAFE: string = `Traffic.UI.Tools[LaneConnector].Toolbox.Action[RemoveUnsafe]`;
@@ -65,6 +88,11 @@ export interface ModKeyBinds
 {
 	laneConnectorTool: WidgetIdentifier;
 	prioritiesTool: WidgetIdentifier;
+	copyConnections: WidgetIdentifier;
+	pasteConnections: WidgetIdentifier;
+	rotateConnectionsLeft: WidgetIdentifier;
+	rotateConnectionsRight: WidgetIdentifier;
+	applyConnections: WidgetIdentifier;
 	removeAllConnections: WidgetIdentifier;
 	removeUTurns: WidgetIdentifier;
 	removeUnsafe: WidgetIdentifier;
@@ -74,6 +102,14 @@ export interface ModKeyBinds
 	useYield: WidgetIdentifier;
 	useStop: WidgetIdentifier;
 	useReset: WidgetIdentifier;
+}
+export interface LaneClipboardState
+{
+	enabled: boolean;
+	connections: number;
+	orientation: number;
+	rotations: number;
+	message: string;
 }
 export enum TempFlags {
 	Create = 1,
@@ -94,6 +130,15 @@ export enum TempFlags {
 	Cancel = 32768,
 	SubDetail = 65536,
 	Duplicate = 131072
+}
+export enum ClipboardAction {
+	None = 0,
+	Copy = 1,
+	Paste = 2,
+	RotateLeft = 3,
+	RotateRight = 4,
+	Apply = 5,
+	Cancel = 6
 }
 export enum ActionOverlayPreview {
 	None = 0,

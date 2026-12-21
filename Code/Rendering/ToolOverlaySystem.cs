@@ -155,7 +155,11 @@ namespace Traffic.Rendering
                 else if (_toolSystem.activeTool == _laneConnectorToolSystem)
                 {
 
-                    if (_laneConnectorToolSystem.ToolState > LaneConnectorToolSystem.State.Default)
+                    if (_laneConnectorToolSystem.PreviewingClipboard)
+                    {
+                        _laneConnectorToolSystem.DrawClipboardPreview(_overlayRenderSystem, overlayParameters.laneConnectorLineWidth);
+                    }
+                    else if (_laneConnectorToolSystem.ToolState > LaneConnectorToolSystem.State.Default)
                     {
                         ActionOverlayData actionOverlayData = SystemAPI.GetSingleton<ActionOverlayData>();
                         if (!(_laneConnectorToolSystem.UIDisabled && actionOverlayData.mode == 0))

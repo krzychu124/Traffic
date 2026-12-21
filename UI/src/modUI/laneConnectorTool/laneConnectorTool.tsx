@@ -4,7 +4,8 @@ import { Button } from "cs2/ui";
 import { useValue, trigger } from "cs2/api";
 import { useLocalization } from "cs2/l10n";
 import { DescriptionTooltipWithKeyBind } from "modUI/descriptionTooltipWithKeyBind/descriptionTooltipWithKeyBind";
-import { selectedIntersection$, modKeyBindings$ } from "bindings";
+import { laneClipboard$, selectedIntersection$, modKeyBindings$ } from "bindings";
+import { ClipboardControls } from "./clipboardControls";
 import { UIBindingConstants, ActionOverlayPreview, UIKeys, ModKeyBinds } from "types/traffic";
 import { SimplePanel } from "components/simplePanel";
 import { useToolActions } from "modUI/laneConnectorTool/helpers/useToolActions";
@@ -24,7 +25,10 @@ export const LaneConnectorTool = ({ isEditor, showLoadingErrorsButton, onOpenLoa
   const panel = useRef<HTMLDivElement | null>(null);
 
   const { translate } = useLocalization();
-  const positionStyle: Partial<CSSProperties> = useElementPosition(250, isEditor ? 75 : 100, isEditor ? 80 : 55, !isEditor);
+  const clipboard = useValue(laneClipboard$);
+  const previewing = (clipboard?.rotations ?? 0) > 0;
+  const height = isSelected ? 320 : 250;
+  const positionStyle: Partial<CSSProperties> = useElementPosition(height, isEditor ? 75 : 100, isEditor ? 80 : 55, !isEditor);
   const keyBindings = useValue<ModKeyBinds>(modKeyBindings$);
 
   const {
@@ -50,7 +54,8 @@ export const LaneConnectorTool = ({ isEditor, showLoadingErrorsButton, onOpenLoa
               <span className={styles.selectIntersectionMessage}>{translate(UIKeys.SELECT_INTERSECTION)}</span>
             </>
           )}
-          {isSelected && (
+          {isSelected && clipboard && <ClipboardControls state={clipboard} bindings={keyBindings} />}
+          {isSelected && !previewing && (
             <>
               <DescriptionTooltipWithKeyBind
                 title={translate(UIKeys.REMOVE_ALL_CONNECTIONS_TOOLTIP_TITLE, 'Remove Intersection Connections')}

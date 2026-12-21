@@ -21,6 +21,16 @@ For more advanced setups:
 - hold **Shift** for _**road-only** connection_
 - hold **Ctrl+Shift** for _**shared-only** connection_ (e.g.: Car+Tram)
 
+#### Copying lane connections
+
+1. Select an intersection and choose **Copy** (Ctrl+C). This includes default and edited movements, unsafe connections and deliberately disconnected inputs.
+2. Right-click to leave the intersection, then select another one. You can also keep the same intersection selected to rotate it in place.
+3. Choose **Paste** (Ctrl+V) to preview the replacement in yellow. Dashed curves represent unsafe movements.
+4. Cycle through compatible orientations with **Rotate left** (Shift+R) or **Rotate right** (R). A single available orientation disables rotation.
+5. Choose **Apply** (Enter) to replace the editable lane connections, or **Cancel** to discard the preview. You can reuse the copy until you copy again or load another city.
+
+The approaches must match in clockwise order, including lane directions and vehicle groups. A rotation advances to the next compatible approach, so it also works on T-junctions. Priorities and traffic lights are unchanged. The shortcuts can be reassigned in Traffic's key binding settings.
+
 #### Known issues and limitations (in the current version)
 
 - No support at intersections with _the roundabout upgrade_, custom lane connections has to be reset first to apply the upgrade

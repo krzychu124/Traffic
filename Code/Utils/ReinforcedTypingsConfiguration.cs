@@ -31,6 +31,8 @@ namespace Traffic.Utils
             builder.ExportAsClass<Localization.UIKeys>().DontIncludeToNamespace().WithPublicFields();
             builder.ExportAsInterface<ModUISystem.ModKeyBinds>().DontIncludeToNamespace().WithPublicFields().AutoI(false).OverrideNamespace("Traffic");;
             builder.ExportAsEnum<TempFlags>();
+            builder.ExportAsInterface<ModUISystem.LaneClipboardState>().DontIncludeToNamespace().WithPublicFields().AutoI(false).OverrideNamespace("Traffic");
+            builder.ExportAsEnum<ModUISystem.ClipboardAction>();
             builder.ExportAsEnum<ModUISystem.ActionOverlayPreview>();
             builder.ExportAsEnum<ModUISystem.PriorityToolSetMode>();
             builder.ExportAsEnum<ModUISystem.ModTool>();

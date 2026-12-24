@@ -57,7 +57,7 @@ namespace Traffic.Rendering
                 }
                 PathNode connectorNode = new PathNode();
                 PathNode connectorNode2 = new PathNode();
-                if (connector != Entity.Null)
+                if (connector != Entity.Null && connectorsData.HasComponent(connector))
                 {
                     Connector c = connectorsData[connector];
                     connectorNode = new PathNode(c.edge, (ushort)c.laneIndex);
@@ -206,7 +206,11 @@ namespace Traffic.Rendering
                         {
                             return;
                         }
-                        float3 middlePos = nodeData[startCon.node].m_Position;
+                        if (!nodeData.TryGetComponent(startCon.node, out Node startNode))
+                        {
+                            return;
+                        }
+                        float3 middlePos = startNode.m_Position;
                         cursorPos.y = startCon.position.y;
                         Bezier4x3 floatingBezier = NetUtils.FitCurve(new Line3.Segment(startCon.position, startCon.position + (startCon.direction * 2f)), new Line3.Segment(cursorPos, middlePos));
                         if (makeUnsafe)

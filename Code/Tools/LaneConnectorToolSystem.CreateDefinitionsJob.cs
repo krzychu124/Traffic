@@ -200,7 +200,10 @@ namespace Traffic.Tools
                 for (int i = 0; i < connectorElements.Length; i++)
                 {
                     Entity connectorEntity = connectorElements[i].entity;
-                    Connector connector = connectorData[connectorEntity];
+                    if (!connectorData.TryGetComponent(connectorEntity, out Connector connector))
+                    {
+                        continue;
+                    }
                     connectorsMap.Add(new ConnectorKey(connector.edge, connector.laneIndex), connectorEntity);
                 }
             }
